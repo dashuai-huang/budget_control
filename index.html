@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>购买页 · 加赠领完交互 Demo</title>
+<style>
+  :root {
+    --text: #1f2329;
+    --text-2: #646a73;
+    --text-3: #8f959e;
+    --line: #e5e6eb;
+    --primary: #0a6cff;
+    --price: #fa5151;
+    --black: #1f2329;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #e8eaed;
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  .demo-bar {
+    position: sticky; top: 0; z-index: 200;
+    background: #1f2329; color: #fff;
+    padding: 12px 20px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .demo-title { font-size: 14px; font-weight: 600; }
+  .demo-title span { color: #8f959e; font-weight: 400; margin-left: 8px; font-size: 12px; }
+  .demo-note {
+    font-size: 12px; color: #c9cdd4; line-height: 1.55;
+    background: rgba(255,255,255,.06); border-radius: 6px; padding: 8px 12px;
+  }
+  .scene-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .scene-tab {
+    border: 1px solid rgba(255,255,255,.2);
+    background: transparent; color: #c9cdd4;
+    border-radius: 16px; padding: 6px 14px; font-size: 12px; cursor: pointer;
+  }
+  .scene-tab:hover { border-color: #fff; color: #fff; }
+  .scene-tab.active { background: #0a6cff; border-color: #0a6cff; color: #fff; font-weight: 600; }
+  .scene-desc {
+    font-size: 12px; color: #1f2329; background: #fff7e6;
+    border: 1px solid #ffe58f; border-radius: 8px;
+    padding: 10px 14px; margin: 16px auto 0; max-width: 1080px; line-height: 1.6;
+  }
+  .scene-desc b { color: #d48806; }
+  .scene-desc .ops { color: var(--text-2); margin-top: 4px; }
+
+  .stage { padding: 20px 16px 48px; display: flex; justify-content: center; }
+
+  .purchase-modal {
+    width: 100%; max-width: 980px;
+    background: #fff; border-radius: 12px;
+    box-shadow: 0 16px 48px rgba(0,0,0,.18);
+    overflow: hidden; position: relative;
+  }
+  .purchase-modal.hide { display: none; }
+  .pm-header {
+    height: 52px; padding: 0 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand { font-size: 18px; font-weight: 700; letter-spacing: .5px; }
+  .brand em { font-style: normal; color: var(--primary); }
+  .pm-links { display: flex; align-items: center; gap: 16px; font-size: 13px; }
+  .pm-links a { color: var(--primary); text-decoration: none; cursor: pointer; }
+  .pm-close {
+    width: 28px; height: 28px; border-radius: 50%; border: none;
+    background: #f2f3f5; color: var(--text-2); cursor: pointer; font-size: 16px;
+  }
+  .pm-body { padding: 20px 24px 12px; }
+  .pm-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+
+  .pkg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+  .pkg {
+    border: 1px solid var(--line); border-radius: 10px; padding: 16px;
+    background: #fff; min-height: 210px;
+  }
+  .pkg.sel { border: 2px solid #1f2329; background: #fafafa; }
+  .pkg-name { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+  .pkg-promo {
+    display: inline-block; font-size: 11px; color: #d4380d;
+    background: #fff2e8; border: 1px solid #ffbb96; border-radius: 4px;
+    padding: 2px 6px; margin-bottom: 10px; line-height: 1.4;
+  }
+  .pkg-points { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .pkg-points small { font-size: 12px; font-weight: 400; color: var(--text-3); }
+  .pkg-share { font-size: 12px; color: var(--text-3); margin-bottom: 10px; }
+  .pkg ul { list-style: none; }
+  .pkg li {
+    font-size: 12px; color: var(--text-2); line-height: 1.8;
+    padding-left: 12px; position: relative;
+  }
+  .pkg li::before {
+    content: ""; position: absolute; left: 0; top: 8px;
+    width: 5px; height: 5px; border-radius: 50%; background: #c9cdd4;
+  }
+
+  .cfg-row {
+    display: flex; align-items: flex-start; gap: 16px;
+    margin-bottom: 14px; position: relative;
+  }
+  .cfg-label { width: 72px; flex-shrink: 0; font-size: 14px; color: var(--text-2); padding-top: 8px; }
+  .cfg-main { flex: 1; min-width: 0; }
+  .stepper {
+    display: inline-flex; align-items: center;
+    border: 1px solid var(--line); border-radius: 6px; overflow: hidden;
+  }
+  .stepper button {
+    width: 32px; height: 32px; border: none; background: #f7f8fa;
+    font-size: 16px; cursor: pointer; color: var(--text);
+  }
+  .stepper button:disabled { opacity: .4; cursor: not-allowed; }
+  .stepper .num { width: 48px; text-align: center; font-size: 14px; font-weight: 600; }
+  .guide-red {
+    margin-top: 8px; font-size: 12px; color: var(--price); font-weight: 500;
+  }
+  .dur-opts { display: flex; gap: 12px; flex-wrap: wrap; }
+  .dur {
+    position: relative; min-width: 160px;
+    border: 1px solid var(--line); border-radius: 8px;
+    padding: 12px 16px; cursor: pointer; background: #fff;
+  }
+  .dur.sel { border: 2px solid var(--primary); background: #f0f6ff; }
+  .dur-tag {
+    position: absolute; top: -10px; left: 12px;
+    font-size: 11px; color: #fff; background: linear-gradient(90deg, #d4a017, #c9952e);
+    border-radius: 3px; padding: 1px 8px; white-space: nowrap;
+  }
+  .dur-name { font-size: 14px; font-weight: 600; }
+  .dur-price { font-size: 13px; color: var(--price); margin-top: 4px; }
+  .dur-save { font-size: 11px; color: var(--text-3); margin-left: 4px; }
+  .expire { font-size: 12px; color: var(--text-3); margin-top: 8px; }
+
+  .phone-fab {
+    position: absolute; right: 8px; top: 8px;
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--primary); color: #fff; border: none;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 12px rgba(10,108,255,.35); cursor: pointer;
+  }
+
+  .pm-footer {
+    border-top: 1px solid var(--line);
+    padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: #fff;
+  }
+  .btn-submit {
+    min-width: 160px; height: 44px; border: none; border-radius: 8px;
+    background: var(--black); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer;
+  }
+  .pay-side { text-align: right; }
+  .pay-amount { font-size: 14px; color: var(--text-2); }
+  .pay-amount strong { font-size: 28px; color: var(--price); font-weight: 700; margin-left: 4px; }
+  .pay-amount .yen { font-size: 16px; font-weight: 600; }
+  .detail-link {
+    margin-top: 4px; font-size: 13px; color: var(--primary); cursor: pointer;
+    display: inline-flex; align-items: center; gap: 2px;
+  }
+
+  .drawer-mask {
+    position: absolute; inset: 0; background: rgba(0,0,0,.35);
+    display: none; z-index: 30;
+  }
+  .drawer-mask.show { display: block; }
+  .drawer {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    background: #fff; border-radius: 12px 12px 0 0;
+    box-shadow: 0 -8px 24px rgba(0,0,0,.12);
+    padding: 16px 20px 20px; z-index: 31;
+    transform: translateY(110%); transition: transform .25s ease;
+  }
+  .drawer.show { transform: translateY(0); }
+  .drawer-hd {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .drawer-hd h3 { font-size: 15px; font-weight: 600; }
+  .drawer-hd button {
+    border: none; background: transparent; color: var(--primary);
+    font-size: 13px; cursor: pointer;
+  }
+  .price-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .price-table th {
+    background: #f7f8fa; color: var(--text-3); font-weight: 500;
+    padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--line);
+  }
+  .price-table td {
+    padding: 12px 8px; border-bottom: 1px solid var(--line); vertical-align: top;
+  }
+  .price-table .money { color: var(--price); font-weight: 600; }
+  .price-table .total-row td { font-weight: 600; border-bottom: none; }
+  .promo-cell { color: var(--text-2); max-width: 200px; line-height: 1.4; }
+
+  /* [Modal: sm C1] 提交时赠送领完确认 */
+  .confirm-mask {
+    position: absolute; inset: 0; background: rgba(0,0,0,.45);
+    display: none; align-items: center; justify-content: center; z-index: 40;
+  }
+  .confirm-mask.show { display: flex; }
+  .confirm-box {
+    width: 400px; max-width: calc(100% - 32px);
+    background: #f5f5f5; border: 1px solid rgba(13,13,13,.12);
+    border-radius: 12px; box-shadow: 0 32px 48px rgba(13,13,13,.2);
+    overflow: hidden;
+  }
+  .confirm-hd {
+    height: 44px; padding: 10px 12px 0 16px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .confirm-title { font-size: 14px; font-weight: 600; line-height: 22px; }
+  .confirm-x {
+    width: 24px; height: 24px; border: none; background: transparent;
+    color: #757575; font-size: 16px; cursor: pointer;
+  }
+  .confirm-body { padding: 4px 16px 8px; font-size: 13px; color: var(--text-2); line-height: 1.7; }
+  .confirm-ft { padding: 16px; display: flex; justify-content: flex-end; }
+  .confirm-ft button {
+    min-width: 80px; height: 32px; border: none; border-radius: 6px;
+    background: var(--primary); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+
+  .pay-page {
+    width: 100%; max-width: 1080px;
+    background: #fff; border-radius: 12px;
+    box-shadow: 0 16px 48px rgba(0,0,0,.16);
+    padding: 24px 28px 20px; display: none;
+  }
+  .pay-page.show { display: block; }
+  .pay-top {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 16px; gap: 16px;
+  }
+  .pay-top-left { display: flex; flex-direction: column; gap: 8px; }
+  .btn-back {
+    align-self: flex-start; height: 32px; padding: 0 12px;
+    border: 1px solid var(--primary); border-radius: 6px;
+    background: #fff; color: var(--primary); font-size: 13px; cursor: pointer;
+  }
+  .pay-success {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 20px; font-weight: 700;
+  }
+  .pay-success .plane {
+    width: 28px; height: 28px; border-radius: 50%; background: #e8f3ff;
+    display: inline-flex; align-items: center; justify-content: center; color: var(--primary);
+  }
+  .order-no { font-size: 13px; color: var(--text-3); }
+  .pay-disclaimer { font-size: 12px; color: var(--text-3); text-align: right; max-width: 360px; line-height: 1.5; }
+
+  .order-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 20px; }
+  .order-table th {
+    background: #f7f8fa; color: var(--text-3); font-weight: 500;
+    padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line);
+  }
+  .order-table td {
+    padding: 14px 12px; border-bottom: 1px solid var(--line); vertical-align: middle;
+  }
+  .gift-badge {
+    display: inline-block; font-size: 12px; color: #d48806;
+    background: #fff7e6; border-radius: 3px; padding: 1px 6px;
+  }
+  .op-links a { color: var(--primary); text-decoration: none; margin-right: 12px; font-size: 13px; }
+
+  .pay-methods { display: flex; gap: 12px; margin-bottom: 20px; }
+  .pay-method {
+    flex: 1; height: 48px; border: 1px solid var(--line); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    font-size: 14px; background: #fff;
+  }
+  .pay-method.sel { border: 2px solid var(--primary); background: #f0f6ff; }
+  .pay-method .icon { width: 20px; height: 20px; border-radius: 4px; }
+
+  .pay-action {
+    display: flex; gap: 32px; align-items: flex-start;
+    padding: 8px 0 20px; border-bottom: 1px solid var(--line);
+  }
+  .qr-box { width: 180px; }
+  .qr {
+    width: 160px; height: 160px; border: 1px solid var(--line);
+    background:
+      linear-gradient(#1f2329 0 0) 0 0 / 20% 20%,
+      linear-gradient(#1f2329 0 0) 100% 0 / 20% 20%,
+      linear-gradient(#1f2329 0 0) 0 100% / 20% 20%,
+      linear-gradient(#1f2329 0 0) 100% 100% / 20% 20%,
+      repeating-linear-gradient(0deg, #1f2329 0 4px, transparent 4px 8px),
+      #fff;
+    background-repeat: no-repeat;
+    margin-bottom: 8px;
+  }
+  .qr-tip {
+    font-size: 12px; color: #07c160; background: #e8f8ef;
+    border-radius: 4px; padding: 6px 8px; text-align: center; margin-bottom: 6px;
+  }
+  .qr-count { font-size: 12px; color: var(--price); text-align: center; }
+  .pay-amt-block { padding-top: 12px; }
+  .pay-amt-label { font-size: 14px; color: var(--text-2); }
+  .pay-amt-value { font-size: 36px; font-weight: 700; color: var(--price); margin: 4px 0 8px; }
+  .pay-amt-value .yen { font-size: 18px; }
+  .pay-close-tip { font-size: 13px; color: var(--text-3); margin-top: 8px; }
+  .pay-foot {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: 16px; font-size: 13px; color: var(--text-2);
+  }
+  .pay-cs { color: var(--primary); }
+
+  .hidden { display: none !important; }
+  .hl-box { outline: 2px dashed #fa8c16; outline-offset: 2px; border-radius: 6px; }
+  .demo-actions { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .demo-actions button {
+    height: 28px; padding: 0 10px; border-radius: 14px;
+    border: 1px solid #ffd666; background: #fff; color: #d48806;
+    font-size: 12px; cursor: pointer;
+  }
+  .demo-actions button:hover { background: #fff7e6; }
+  .demo-actions button.active { background: #fa8c16; border-color: #fa8c16; color: #fff; }
+</style>
+</head>
+<body>
+  <div class="demo-bar">
+    <div class="demo-title">购买页 · 加赠领完交互 Demo<span>基于截图1购买弹窗 / 截图2价格明细 / 截图3支付页</span></div>
+    <div class="scene-tabs" id="sceneTabs"></div>
+    <div class="demo-note">
+      促销获取时机：进入购买页 → 购买参数变化 → 前端匹配规则与规则 ID → 用购买参数 + 规则 ID 实时算费拿原价/优惠明细 → 提交订单时再校验冻结。
+      月/年档共用预算池；对客文案不出现「预算 / 冻结 / 授权码」。折扣引导不受预算管控。
+    </div>
+  </div>
+
+  <div class="scene-desc" id="sceneDesc"></div>
+
+  <div class="stage">
+    <div class="purchase-modal" id="purchaseModal">
+      <div class="pm-header">
+        <div class="brand">W<em>365</em></div>
+        <div class="pm-links">
+          <a>下载合同</a>
+          <a>下载发票</a>
+          <a>下载报价单</a>
+          <button class="pm-close" type="button" aria-label="关闭">×</button>
+        </div>
+      </div>
+
+      <div class="pm-body">
+        <div class="pm-title">WPS 365 AI 团队智点包</div>
+
+        <div class="pkg-grid">
+          <div class="pkg sel">
+            <div class="pkg-name">AI 团队智点启航包</div>
+            <div class="pkg-promo" id="cardPromo">双12福利 | 买1送1，限领10000智点/月</div>
+            <ul>
+              <li>WPS 灵犀 · 智能办公助手</li>
+              <li>企业智能体 / 技能 / 专家</li>
+              <li>企业连接能力（API Hub）</li>
+              <li>企业云空间 1T / API 调用 10万次</li>
+            </ul>
+          </div>
+          <div class="pkg">
+            <div class="pkg-name">AI 智点高级包</div>
+            <div class="pkg-points">4,800,000<small> 智点/年</small></div>
+            <div class="pkg-share">全企业共享</div>
+            <ul>
+              <li>WPS 灵犀 · 智能办公助手</li>
+              <li>企业智能体 / 技能 / 专家</li>
+              <li>企业连接能力（API Hub）</li>
+              <li>企业云空间 2T</li>
+            </ul>
+          </div>
+          <div class="pkg">
+            <div class="pkg-name">AI 智点基础包</div>
+            <div class="pkg-points">480,000<small> 智点/年</small></div>
+            <div class="pkg-share">全企业共享</div>
+            <ul>
+              <li>WPS 灵犀 · 智能办公助手</li>
+              <li>企业智能体 / 技能 / 专家</li>
+              <li>企业连接能力（API Hub）</li>
+              <li>企业云空间 1T</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="cfg-row">
+          <div class="cfg-label">购买套数</div>
+          <div class="cfg-main">
+            <div class="stepper">
+              <button type="button" id="qtyMinus" aria-label="减少">−</button>
+              <span class="num" id="qtyNum">1</span>
+              <button type="button" id="qtyPlus" aria-label="增加">+</button>
+            </div>
+            <div class="guide-red" id="discountGuide">【年终特惠】再买 2 套低至 8.5 折</div>
+          </div>
+          <button class="phone-fab" type="button" title="联系顾问" aria-label="联系顾问">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.2 1.2.4 2.5.6 3.8.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.8 21 3 13.2 3 3c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.6.6 3.8.1.4 0 .8-.3 1.1L6.6 10.8z" fill="#fff"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="cfg-row">
+          <div class="cfg-label">购买时长</div>
+          <div class="cfg-main">
+            <div class="dur-opts">
+              <div class="dur sel" id="durMonth" data-dur="month">
+                <span class="dur-tag" id="tagMonth">赠 5000 智点</span>
+                <div class="dur-name">1个月</div>
+                <div class="dur-price" id="priceMonth">¥168</div>
+              </div>
+              <div class="dur" id="durYear" data-dur="year">
+                <span class="dur-tag" id="tagYear">赠 60000 智点</span>
+                <div class="dur-name">1年</div>
+                <div class="dur-price" id="priceYear">¥1,680 <span class="dur-save">省 16.6%</span></div>
+              </div>
+            </div>
+            <div class="expire" id="expireText">有效期至 2027年01月23日</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pm-footer">
+        <button class="btn-submit" id="btnSubmit" type="button">提交订单</button>
+        <div class="pay-side">
+          <div class="pay-amount">应付：<strong><span class="yen">¥</span><span id="totalPay">168.00</span></strong></div>
+          <div class="detail-link" id="openDetail">价格明细 ▾</div>
+        </div>
+      </div>
+
+      <div class="drawer-mask" id="drawerMask"></div>
+      <div class="drawer" id="priceDrawer">
+        <div class="drawer-hd">
+          <h3>待支付</h3>
+          <button type="button" id="closeDetail">收起 ▴</button>
+        </div>
+        <table class="price-table">
+          <thead>
+            <tr>
+              <th>购买内容</th>
+              <th>购买套数</th>
+              <th>购买时长</th>
+              <th>到期时间</th>
+              <th>原价</th>
+              <th>优惠类型</th>
+              <th>优惠</th>
+              <th>应付金额</th>
+            </tr>
+          </thead>
+          <tbody id="priceTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="confirm-mask" id="confirmMask">
+        <div class="confirm-box" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+          <div class="confirm-hd">
+            <div class="confirm-title" id="confirmTitle">赠送智点已领完</div>
+            <button class="confirm-x" type="button" id="confirmClose" aria-label="关闭">×</button>
+          </div>
+          <div class="confirm-body" id="confirmBody">
+            「赠送 5000 智点」已经送完，本次不再赠送。你购买的套餐和价格不变。
+          </div>
+          <div class="confirm-ft">
+            <button type="button" id="confirmOk">知道了</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pay-page" id="payPage">
+      <div class="pay-top">
+        <div class="pay-top-left">
+          <button class="btn-back" type="button" id="backReorder">返回重新下单</button>
+          <div class="pay-success"><span class="plane">✈</span>订单提交成功</div>
+          <div class="order-no" id="orderNo">订单编号：P20261223090902000011</div>
+        </div>
+        <div class="pay-disclaimer">*本产品为虚拟服务，购买后不支持7天无理由退货，敬请谅解</div>
+      </div>
+
+      <table class="order-table">
+        <thead>
+          <tr>
+            <th>购买内容</th>
+            <th>购买数量</th>
+            <th>购买时长</th>
+            <th>到期时间</th>
+            <th>优惠类型</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="payOrderBody"></tbody>
+      </table>
+
+      <div class="pay-methods">
+        <div class="pay-method sel"><span class="icon" style="background:#07c160;"></span>微信支付</div>
+        <div class="pay-method"><span class="icon" style="background:#1677ff;"></span>支付宝</div>
+        <div class="pay-method"><span class="icon" style="background:#fa8c16;"></span>汇款支付</div>
+      </div>
+
+      <div class="pay-action">
+        <div class="qr-box">
+          <div class="qr" aria-hidden="true"></div>
+          <div class="qr-tip">请打开手机微信，扫一扫完成支付</div>
+          <div class="qr-count">距离二维码过期还剩 120s</div>
+        </div>
+        <div class="pay-amt-block">
+          <div class="pay-amt-label">支付金额：</div>
+          <div class="pay-amt-value"><span class="yen">¥</span> <span id="payPageAmount">168.00</span></div>
+          <div class="detail-link">价格明细</div>
+          <div class="pay-close-tip">订单将于 15天00:00:00 后自动关闭，请尽快支付</div>
+        </div>
+      </div>
+
+      <div class="pay-foot">
+        <div>400-677-5005（周一至周五 9:00-18:00）</div>
+        <div class="pay-cs">扫码联系客服</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  /**
+   * 促销时机：进入页 / 参数变化 → 匹配规则 → 算费回包驱动赠送展示
+   * 月/年档共用预算池：预算不足时，所有时长角标与买1送1一并去掉
+   * 提交时冻结失败 → 弹窗 → 知道了后继续提单（无赠送）
+   */
+  const SCENES = [
+    {
+      id: 's1',
+      name: '1. 基准态 · 提交成功有赠送',
+      desc: '进入购买页后算费成功，买1送1与月/年时长赠送角标正常（共用预算池，两档都展示）。可点「价格明细」；点「提交订单」冻结成功，进入支付页并带赠送商品行。',
+      ops: '可操作：价格明细、提交订单 → 支付页（含赠送）',
+      mode: 'normal'
+    },
+    {
+      id: 's2',
+      name: '2. 切换时长 · 重算后去掉赠送',
+      desc: '进入时月/年都有赠送角标。切换购买时长 → 重新匹配规则并算费，发现预算不足 → 去掉原本展示的赠送（买1送1、月/年角标一并去掉，因共用预算池）。折扣引导保留。不弹窗。',
+      ops: '可操作：切换1个月/1年、下方快捷对比、价格明细',
+      mode: 'switch-duration'
+    },
+    {
+      id: 's3',
+      name: '3. 加减份数 · 重算后去掉赠送',
+      desc: '进入时有买1送1与时长赠送角标。加减购买套数 → 重新匹配规则并算费，发现预算不足 → 去掉原本展示的赠送内容。折扣「再买/已享 8.5 折」保留。无「再买可获赠」文案。不弹窗。',
+      ops: '可操作：套数 +/−、下方快捷对比、价格明细',
+      mode: 'switch-qty'
+    },
+    {
+      id: 's4',
+      name: '4. 提交时赠送领完 → 支付页无赠送',
+      desc: '页面上仍展示赠送，仅在点「提交订单」时冻结失败。弹出确认框；点「知道了」后继续提交，进入支付页且订单不再含赠送行。',
+      ops: '可操作：提交订单 → 弹窗 → 知道了 → 支付页（无赠送）',
+      mode: 'submit-fail'
+    }
+  ];
+
+  const state = {
+    sceneId: 's1',
+    qty: 1,
+    duration: 'month',
+    giftOk: true, // 共用预算池：算费是否仍返回赠送
+    view: 'purchase'
+  };
+
+  function currentScene() {
+    return SCENES.find(s => s.id === state.sceneId) || SCENES[0];
+  }
+
+  function unitPrice() {
+    return state.duration === 'year' ? 1680 : 168;
+  }
+
+  function formatMoney(n) {
+    return n.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function giftPoints() {
+    if (!state.giftOk) return 0;
+    return state.duration === 'year' ? 60000 : 5000;
+  }
+
+  function discountGuideText() {
+    if (state.qty >= 3) return '【年终特惠】已享低至 8.5 折';
+    const need = Math.max(1, 3 - state.qty);
+    return `【年终特惠】再买 ${need} 套低至 8.5 折`;
+  }
+
+  function setVisible(el, show) {
+    el.classList.toggle('hidden', !show);
+  }
+
+  function clearHighlights() {
+    document.querySelectorAll('.hl-box').forEach(el => el.classList.remove('hl-box'));
+  }
+
+  function renderTabs() {
+    const wrap = document.getElementById('sceneTabs');
+    wrap.innerHTML = SCENES.map(s =>
+      `<button type="button" class="scene-tab${s.id === state.sceneId ? ' active' : ''}" data-id="${s.id}">${s.name}</button>`
+    ).join('');
+    wrap.querySelectorAll('.scene-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchScene(btn.dataset.id));
+    });
+  }
+
+  function renderPurchaseUI() {
+    const scene = currentScene();
+    const giftPts = giftPoints();
+    const total = unitPrice() * state.qty;
+    const showGift = state.giftOk;
+
+    document.getElementById('qtyNum').textContent = String(state.qty);
+    document.getElementById('qtyMinus').disabled = state.qty <= 1;
+    document.getElementById('qtyPlus').disabled = state.qty >= 10;
+    document.getElementById('discountGuide').textContent = discountGuideText();
+
+    // 共用预算池：有赠送时月/年角标都展示；不足时一并去掉
+    setVisible(document.getElementById('cardPromo'), showGift && state.duration === 'month' && state.qty === 1);
+    setVisible(document.getElementById('tagMonth'), showGift);
+    setVisible(document.getElementById('tagYear'), showGift);
+
+    document.getElementById('durMonth').classList.toggle('sel', state.duration === 'month');
+    document.getElementById('durYear').classList.toggle('sel', state.duration === 'year');
+
+    const monthTotal = 168 * state.qty;
+    const yearTotal = 1680 * state.qty;
+    document.getElementById('priceMonth').innerHTML = state.qty > 1 ? `¥${monthTotal.toLocaleString('zh-CN')}` : '¥168';
+    document.getElementById('priceYear').innerHTML = state.qty > 1
+      ? `¥${yearTotal.toLocaleString('zh-CN')} <span class="dur-save">省 16.6%</span>`
+      : `¥1,680 <span class="dur-save">省 16.6%</span>`;
+
+    document.getElementById('expireText').textContent = state.duration === 'year'
+      ? '有效期至 2027年12月23日'
+      : '有效期至 2027年01月23日';
+    document.getElementById('totalPay').textContent = formatMoney(total);
+    document.getElementById('payPageAmount').textContent = formatMoney(total);
+
+    clearHighlights();
+    if ((scene.mode === 'switch-duration' || scene.mode === 'switch-qty') && !showGift) {
+      document.getElementById('durMonth').classList.add('hl-box');
+      document.getElementById('durYear').classList.add('hl-box');
+      const promo = document.getElementById('cardPromo');
+      if (promo.classList.contains('hidden')) {
+        document.querySelector('.pkg.sel').classList.add('hl-box');
+      }
+    }
+    if (scene.mode === 'switch-duration' && showGift) {
+      document.getElementById('durYear').classList.add('hl-box');
+    }
+    if (scene.mode === 'switch-qty' && showGift) {
+      document.getElementById('tagMonth').classList.add('hl-box');
+      document.getElementById('cardPromo').classList.add('hl-box');
+    }
+
+    renderPriceTable(giftPts, total);
+    renderDemoActions();
+  }
+
+  function renderDemoActions() {
+    const scene = currentScene();
+    const host = document.getElementById('sceneDesc');
+    let actions = host.querySelector('.demo-actions');
+    if (!actions) {
+      actions = document.createElement('div');
+      actions.className = 'demo-actions';
+      host.appendChild(actions);
+    }
+
+    if (scene.mode === 'switch-duration') {
+      actions.innerHTML = `
+        <button type="button" data-act="before" class="${state.giftOk ? 'active' : ''}">对比 A：切换前（有赠送角标）</button>
+        <button type="button" data-act="after" class="${!state.giftOk ? 'active' : ''}">对比 B：切换时长后（赠送去掉）</button>
+      `;
+      actions.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.act === 'before') {
+            state.giftOk = true;
+            state.duration = 'month';
+          } else {
+            state.duration = 'year';
+            state.giftOk = false; // 切换时长后算费发现预算不足
+          }
+          renderPurchaseUI();
+        });
+      });
+      return;
+    }
+
+    if (scene.mode === 'switch-qty') {
+      actions.innerHTML = `
+        <button type="button" data-act="before" class="${state.giftOk ? 'active' : ''}">对比 A：加减前（有赠送）</button>
+        <button type="button" data-act="after" class="${!state.giftOk ? 'active' : ''}">对比 B：加减份数后（赠送去掉）</button>
+      `;
+      actions.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.act === 'before') {
+            state.giftOk = true;
+            state.qty = 1;
+          } else {
+            state.qty = 2;
+            state.giftOk = false; // 加减份数后算费发现预算不足
+          }
+          renderPurchaseUI();
+        });
+      });
+      return;
+    }
+
+    actions.innerHTML = '';
+  }
+
+  function renderPriceTable(giftPts, total) {
+    const durLabel = state.duration === 'year' ? '1年' : '1个月';
+    const expire = state.duration === 'year' ? '2027-12-23' : '2027-01-23';
+    const promo = giftPts > 0 ? `【限时】买${giftPts}智点送${giftPts}智点` : '—';
+    document.getElementById('priceTableBody').innerHTML = `
+      <tr>
+        <td>AI 团队智点启航包</td>
+        <td>${state.qty}套</td>
+        <td>${durLabel}</td>
+        <td>${expire}</td>
+        <td>¥${formatMoney(total)}</td>
+        <td class="promo-cell" id="promoType">${promo}</td>
+        <td>—</td>
+        <td class="money">¥${formatMoney(total)}</td>
+      </tr>
+      <tr class="total-row">
+        <td>总计</td>
+        <td>${state.qty}套</td>
+        <td></td>
+        <td></td>
+        <td>¥${formatMoney(total)}</td>
+        <td></td>
+        <td></td>
+        <td class="money">¥${formatMoney(total)}</td>
+      </tr>`;
+  }
+
+  function renderPayOrder(withGift) {
+    const durLabel = state.duration === 'year' ? '1年' : '1个月';
+    const expire = state.duration === 'year' ? '2027-12-23' : '2027-01-23';
+    const giftPts = state.duration === 'year' ? 60000 : 5000;
+    const paid = `
+      <tr>
+        <td>AI 团队智点启航包</td>
+        <td>${state.qty}套</td>
+        <td>${durLabel}</td>
+        <td>${expire}</td>
+        <td>/</td>
+        <td class="op-links"><a href="javascript:void(0)">申请电子合同</a><a href="javascript:void(0)">申请先票后款</a></td>
+      </tr>`;
+    const gift = `
+      <tr id="payGiftRow" class="hl-box">
+        <td>团队智点启航包 (${giftPts >= 1000 ? (giftPts / 1000) + 'k' : giftPts})</td>
+        <td>${state.qty}套</td>
+        <td>${durLabel}</td>
+        <td>${expire}</td>
+        <td><span class="gift-badge">赠送</span></td>
+        <td></td>
+      </tr>`;
+    document.getElementById('payOrderBody').innerHTML = withGift ? paid + gift : paid;
+    document.getElementById('orderNo').textContent = withGift
+      ? '订单编号：P20261223090902000011'
+      : '订单编号：P20261223101533000022';
+  }
+
+  function showPurchase() {
+    document.getElementById('purchaseModal').classList.remove('hide');
+    document.getElementById('payPage').classList.remove('show');
+    state.view = 'purchase';
+  }
+
+  function showPay(withGift) {
+    closeDrawer();
+    closeConfirm(false);
+    document.getElementById('purchaseModal').classList.add('hide');
+    document.getElementById('payPage').classList.add('show');
+    state.view = 'pay';
+    renderPayOrder(withGift);
+  }
+
+  function openDrawer() {
+    document.getElementById('drawerMask').classList.add('show');
+    document.getElementById('priceDrawer').classList.add('show');
+    const promo = document.getElementById('promoType');
+    if (promo) promo.classList.add('hl-box');
+  }
+
+  function closeDrawer() {
+    document.getElementById('drawerMask').classList.remove('show');
+    document.getElementById('priceDrawer').classList.remove('show');
+  }
+
+  function openConfirm() {
+    const pts = state.duration === 'year' ? 60000 : 5000;
+    document.getElementById('confirmTitle').textContent = '赠送智点已领完';
+    document.getElementById('confirmBody').textContent =
+      `「赠送 ${pts} 智点」已经送完，本次不再赠送。你购买的套餐和价格不变。`;
+    document.getElementById('confirmMask').classList.add('show');
+    document.querySelector('.confirm-box').classList.add('hl-box');
+  }
+
+  function closeConfirm(thenPay) {
+    document.getElementById('confirmMask').classList.remove('show');
+    document.querySelector('.confirm-box').classList.remove('hl-box');
+    if (thenPay) showPay(false);
+  }
+
+  function switchScene(id) {
+    state.sceneId = id;
+    state.qty = 1;
+    state.duration = 'month';
+    state.giftOk = true;
+    closeDrawer();
+    closeConfirm(false);
+    showPurchase();
+    clearHighlights();
+    renderTabs();
+
+    const scene = currentScene();
+    document.getElementById('sceneDesc').innerHTML =
+      `<b>场景说明：</b>${scene.desc}<div class="ops">${scene.ops}</div>`;
+    renderPurchaseUI();
+  }
+
+  function changeDuration(next) {
+    const scene = currentScene();
+    const prev = state.duration;
+    state.duration = next;
+    // 场景2：切换时长触发重算，共用预算池不足 → 去掉全部赠送展示
+    if (scene.mode === 'switch-duration' && prev !== next) {
+      state.giftOk = false;
+    }
+    renderPurchaseUI();
+  }
+
+  function changeQty(delta) {
+    const next = state.qty + delta;
+    if (next < 1 || next > 10) return;
+    const scene = currentScene();
+    state.qty = next;
+    // 场景3：加减份数触发重算，预算不足 → 去掉全部赠送展示
+    if (scene.mode === 'switch-qty') {
+      state.giftOk = false;
+    }
+    renderPurchaseUI();
+  }
+
+  document.getElementById('qtyMinus').addEventListener('click', () => changeQty(-1));
+  document.getElementById('qtyPlus').addEventListener('click', () => changeQty(1));
+  document.getElementById('durMonth').addEventListener('click', () => changeDuration('month'));
+  document.getElementById('durYear').addEventListener('click', () => changeDuration('year'));
+
+  document.getElementById('openDetail').addEventListener('click', openDrawer);
+  document.getElementById('closeDetail').addEventListener('click', closeDrawer);
+  document.getElementById('drawerMask').addEventListener('click', closeDrawer);
+
+  document.getElementById('btnSubmit').addEventListener('click', () => {
+    const scene = currentScene();
+    if (scene.mode === 'submit-fail') {
+      openConfirm();
+      return;
+    }
+    showPay(state.giftOk);
+  });
+
+  document.getElementById('confirmOk').addEventListener('click', () => closeConfirm(true));
+  document.getElementById('confirmClose').addEventListener('click', () => closeConfirm(true));
+  document.getElementById('confirmMask').addEventListener('click', (e) => {
+    if (e.target.id === 'confirmMask') closeConfirm(true);
+  });
+
+  document.getElementById('backReorder').addEventListener('click', () => {
+    showPurchase();
+    renderPurchaseUI();
+  });
+
+  renderTabs();
+  const hashScene = (location.hash || '').replace(/^#/, '');
+  switchScene(SCENES.some(s => s.id === hashScene) ? hashScene : 's1');
+</script>
+</body>
+</html>
