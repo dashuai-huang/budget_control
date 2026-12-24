@@ -77,27 +77,26 @@
 
   .pkg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
   .pkg {
-    border: 1px solid var(--line); border-radius: 10px; padding: 16px;
-    background: #fff; min-height: 210px;
+    border: 1px solid transparent; border-radius: 12px; padding: 18px 16px;
+    background: #f7f8fa; min-height: 210px;
   }
-  .pkg.sel { border: 2px solid #1f2329; background: #fafafa; }
-  .pkg-name { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
-  .pkg-promo {
-    display: inline-block; font-size: 11px; color: #d4380d;
-    background: #fff2e8; border: 1px solid #ffbb96; border-radius: 4px;
-    padding: 2px 6px; margin-bottom: 10px; line-height: 1.4;
+  .pkg.sel { border: 1px solid #1f2329; background: #f7f8fa; }
+  .pkg-name { font-size: 16px; font-weight: 700; color: #1f2329; margin-bottom: 8px; line-height: 1.3; }
+  .pkg-sub {
+    display: flex; align-items: flex-start; gap: 4px;
+    font-size: 12px; color: #7b61ff; line-height: 1.45; margin-bottom: 12px; font-weight: 500;
   }
-  .pkg-points { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
-  .pkg-points small { font-size: 12px; font-weight: 400; color: var(--text-3); }
-  .pkg-share { font-size: 12px; color: var(--text-3); margin-bottom: 10px; }
+  .pkg-sub .star {
+    flex-shrink: 0; width: 14px; height: 14px; margin-top: 1px;
+  }
   .pkg ul { list-style: none; }
   .pkg li {
-    font-size: 12px; color: var(--text-2); line-height: 1.8;
+    font-size: 12px; color: #646a73; line-height: 1.9;
     padding-left: 12px; position: relative;
   }
   .pkg li::before {
-    content: ""; position: absolute; left: 0; top: 8px;
-    width: 5px; height: 5px; border-radius: 50%; background: #c9cdd4;
+    content: ""; position: absolute; left: 0; top: 9px;
+    width: 4px; height: 4px; border-radius: 50%; background: #c9cdd4;
   }
 
   .cfg-row {
@@ -350,35 +349,48 @@
 
         <div class="pkg-grid">
           <div class="pkg sel">
-            <div class="pkg-name">AI 团队智点启航包</div>
-            <div class="pkg-promo" id="cardPromo">双12福利 | 买1送1，限领10000智点/月</div>
+            <div class="pkg-name">AI 智点基础包</div>
+            <div class="pkg-sub">
+              <svg class="star" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M8 1.2l1.6 4.2 4.5.3-3.5 2.8 1.2 4.3L8 10.6 4.2 12.8l1.2-4.3L1.9 5.7l4.5-.3L8 1.2z" fill="#7B61FF"/>
+              </svg>
+              <span>48万智点/年，全企业共享</span>
+            </div>
             <ul>
-              <li>WPS 灵犀 · 智能办公助手</li>
-              <li>企业智能体 / 技能 / 专家</li>
-              <li>企业连接能力（API Hub）</li>
-              <li>企业云空间 1T / API 调用 10万次</li>
+              <li>WPS Comate 智能办公助手</li>
+              <li>企业智能体、Skill及专家</li>
+              <li>企业连接能力：连接器、API Hub</li>
+              <li>企业空间2T、基础开放API 20万次/月</li>
             </ul>
           </div>
           <div class="pkg">
             <div class="pkg-name">AI 智点高级包</div>
-            <div class="pkg-points">4,800,000<small> 智点/年</small></div>
-            <div class="pkg-share">全企业共享</div>
+            <div class="pkg-sub">
+              <svg class="star" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M8 1.2l1.6 4.2 4.5.3-3.5 2.8 1.2 4.3L8 10.6 4.2 12.8l1.2-4.3L1.9 5.7l4.5-.3L8 1.2z" fill="#7B61FF"/>
+              </svg>
+              <span>480万智点/年，全企业共享</span>
+            </div>
             <ul>
-              <li>WPS 灵犀 · 智能办公助手</li>
-              <li>企业智能体 / 技能 / 专家</li>
-              <li>企业连接能力（API Hub）</li>
-              <li>企业云空间 2T</li>
+              <li>WPS Comate 智能办公助手</li>
+              <li>企业智能体、Skill及专家</li>
+              <li>企业连接能力：连接器、API Hub</li>
+              <li>企业空间2T、基础开放API 20万次/月</li>
             </ul>
           </div>
           <div class="pkg">
-            <div class="pkg-name">AI 智点基础包</div>
-            <div class="pkg-points">480,000<small> 智点/年</small></div>
-            <div class="pkg-share">全企业共享</div>
+            <div class="pkg-name">AI 团队智点启航包</div>
+            <div class="pkg-sub">
+              <svg class="star" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M8 1.2l1.6 4.2 4.5.3-3.5 2.8 1.2 4.3L8 10.6 4.2 12.8l1.2-4.3L1.9 5.7l4.5-.3L8 1.2z" fill="#7B61FF"/>
+              </svg>
+              <span>双12福利 | 买1送1，限时1万智点/月</span>
+            </div>
             <ul>
-              <li>WPS 灵犀 · 智能办公助手</li>
-              <li>企业智能体 / 技能 / 专家</li>
-              <li>企业连接能力（API Hub）</li>
-              <li>企业云空间 1T</li>
+              <li>WPS Comate 智能办公助手</li>
+              <li>企业智能体、Skill及专家</li>
+              <li>企业连接能力：连接器、API Hub</li>
+              <li>企业空间1T、基础开放API 10万次/月</li>
             </ul>
           </div>
         </div>
@@ -521,35 +533,36 @@
 <script>
   /**
    * 促销时机：进入页 / 参数变化 → 匹配规则 → 算费回包驱动赠送展示
-   * 月/年档共用预算池：预算不足时，所有时长角标与买1送1一并去掉
+   * 月/年档共用预算池：预算不足时，时长「赠智点」角标一并去掉
+   * 套餐卡片文案（含启航包双12买送）非促销回包，场景 2/3/4 均不隐藏
    * 提交时冻结失败 → 弹窗 → 知道了后继续提单（无赠送）
    */
   const SCENES = [
     {
       id: 's1',
       name: '1. 基准态 · 提交成功有赠送',
-      desc: '进入购买页后算费成功，买1送1与月/年时长赠送角标正常（共用预算池，两档都展示）。可点「价格明细」；点「提交订单」冻结成功，进入支付页并带赠送商品行。',
+      desc: '进入购买页后算费成功，月/年时长赠送角标正常（共用预算池，两档都展示）。套餐卡片内容始终展示。可点「价格明细」；点「提交订单」冻结成功，进入支付页并带赠送商品行。',
       ops: '可操作：价格明细、提交订单 → 支付页（含赠送）',
       mode: 'normal'
     },
     {
       id: 's2',
       name: '2. 切换时长 · 重算后去掉赠送',
-      desc: '进入时月/年都有赠送角标。切换购买时长 → 重新匹配规则并算费，发现预算不足 → 去掉原本展示的赠送（买1送1、月/年角标一并去掉，因共用预算池）。折扣引导保留。不弹窗。',
+      desc: '进入时月/年都有赠送角标。切换购买时长 → 重新匹配规则并算费，发现预算不足 → 去掉时长上的赠送角标（共用预算池一并去掉）。套餐卡片内容不隐藏（非促销回包）。折扣引导保留。不弹窗。',
       ops: '可操作：切换1个月/1年、下方快捷对比、价格明细',
       mode: 'switch-duration'
     },
     {
       id: 's3',
       name: '3. 加减份数 · 重算后去掉赠送',
-      desc: '进入时有买1送1与时长赠送角标。加减购买套数 → 重新匹配规则并算费，发现预算不足 → 去掉原本展示的赠送内容。折扣「再买/已享 8.5 折」保留。无「再买可获赠」文案。不弹窗。',
+      desc: '进入时有时长赠送角标。加减购买套数 → 重新匹配规则并算费，发现预算不足 → 去掉时长赠送角标。套餐卡片内容不隐藏。折扣「再买/已享 8.5 折」保留。不弹窗。',
       ops: '可操作：套数 +/−、下方快捷对比、价格明细',
       mode: 'switch-qty'
     },
     {
       id: 's4',
       name: '4. 提交时赠送领完 → 支付页无赠送',
-      desc: '页面上仍展示赠送，仅在点「提交订单」时冻结失败。弹出确认框；点「知道了」后继续提交，进入支付页且订单不再含赠送行。',
+      desc: '时长赠送角标与套餐卡片仍展示；仅在点「提交订单」时冻结失败。弹出确认框；点「知道了」后继续提交，进入支付页且订单不再含赠送行。卡片内容全程不隐藏。',
       ops: '可操作：提交订单 → 弹窗 → 知道了 → 支付页（无赠送）',
       mode: 'submit-fail'
     }
@@ -615,8 +628,8 @@
     document.getElementById('qtyPlus').disabled = state.qty >= 10;
     document.getElementById('discountGuide').textContent = discountGuideText();
 
-    // 共用预算池：有赠送时月/年角标都展示；不足时一并去掉
-    setVisible(document.getElementById('cardPromo'), showGift && state.duration === 'month' && state.qty === 1);
+    // 套餐卡片文案始终展示（非促销回包）
+    // 共用预算池：有赠送时月/年角标都展示；不足时仅去掉时长角标
     setVisible(document.getElementById('tagMonth'), showGift);
     setVisible(document.getElementById('tagYear'), showGift);
 
@@ -640,17 +653,12 @@
     if ((scene.mode === 'switch-duration' || scene.mode === 'switch-qty') && !showGift) {
       document.getElementById('durMonth').classList.add('hl-box');
       document.getElementById('durYear').classList.add('hl-box');
-      const promo = document.getElementById('cardPromo');
-      if (promo.classList.contains('hidden')) {
-        document.querySelector('.pkg.sel').classList.add('hl-box');
-      }
     }
     if (scene.mode === 'switch-duration' && showGift) {
       document.getElementById('durYear').classList.add('hl-box');
     }
     if (scene.mode === 'switch-qty' && showGift) {
       document.getElementById('tagMonth').classList.add('hl-box');
-      document.getElementById('cardPromo').classList.add('hl-box');
     }
 
     renderPriceTable(giftPts, total);
